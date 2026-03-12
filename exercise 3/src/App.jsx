@@ -22,7 +22,34 @@ const ORDERS = [
 ];
 
 export default function App() {
-  const [orders, setOrders] = React.useState(ORDERS);
+  const [orders, setOrders] = React.useState(ORDERS);     // used to add to order
+  
+  function CalulateTotal(){
+    let total=0
+    for(let item of orders){
+      total += item.price * item.quantity;
+    }
+    return total;
+  }
+
+  function handleUpdate(id , change){
+    const newOrders = orders.map((order) => {
+      if(order.product === id && order.quantity >=0){
+        const newQuantity = order.quantity + +change;
+
+        console.log(newQuantity);
+        
+        if(newQuantity >= 0){
+          return {
+            ...order,
+            quantity: newQuantity
+          }
+        }
+      }
+      return order;
+    });
+    setOrders(newOrders);
+  }
 
   return (
     <>
@@ -31,10 +58,10 @@ export default function App() {
       </header>
 
       <div className="order-list">
-        <OrderCard></OrderCard>
+        <OrderCard orders={orders} onUpdate={handleUpdate}></OrderCard>
       </div>
 
-      <CheckoutButton total="TODO"></CheckoutButton>
+      <CheckoutButton total={ CalulateTotal() }></CheckoutButton>
     </>
   );
 }
